@@ -1,5 +1,9 @@
 # The Price of Obliviousness in Noisy Linear Reconstruction
 
+How much accuracy is lost in recovering a vector from bounded-error linear measurements if every sensing direction must be fixed in advance?
+
+[Full text](https://andotheror.github.io/p/the-price-of-obliviousness-in-noisy-linear-reconstruction.pdf) | [Paper page](https://andotheror.github.io/p/the-price-of-obliviousness-in-noisy-linear-reconstruction.html)
+
 ## Abstract
 
 An unknown point $x^\star\in\mathbb{R}^d$ is queried through unit linear functionals,
