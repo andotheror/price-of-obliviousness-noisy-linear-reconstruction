@@ -75,9 +75,9 @@ Let $z_0,\ldots,z_d\in\R^d$ obey
  \ip{z_i}{z_i}=\frac{d}{d+1},\qquad
  \ip{z_i}{z_j}=-\frac1{d+1}\quad(i\neq j).
 \]
-These are centered regular-simplex vertices with side length $\sqrt2$ and
-circumradius $\sqrt{d/(d+1)}$.  Multiplying each vertex by $\sqrt2\delta$
-gives side $2\delta$ and circumradius
+These are centered regular-simplex vertices.  Their side length is $\sqrt2$
+and their circumradius is $\sqrt{d/(d+1)}$.  Scaling every vertex by
+$\sqrt2\delta$ gives side length $2\delta$ and circumradius
 \[
  \sqrt2\delta\sqrt{\frac d{d+1}}=J_d\delta.
 \]
@@ -131,57 +131,225 @@ rotation has the required simultaneous avoidance property.
 
 \section{Batch refinement details}                                 \label{app:batch}
 
-We give a more explicit derivation of Theorem \ref{thm:batch} from the robust
-Jung machinery of \citet{filmus2026optimal}.  Their proof uses noise
-$\delta=1/2$, so queried slabs have width one.  Write
+We give the details behind both recurrences in Theorem \ref{thm:batch}.  All of
+this section uses $\delta=1/2$, so every slab has width one.  Put
 \[
- \eta_M=a_dM^{-1/(d-1)},\qquad
- \beta_M=\frac1{\cos\eta_M}-1=O_d(M^{-2/(d-1)}).
+ \mathsf J_d=\sqrt{\frac{d}{2(d+1)}},
+ \qquad p=\frac2{d-1}.
 \]
-After querying the first-batch net, every feasible region $\Phi_0$ has
-$\diam(\Phi_0)\leq1+\beta_M$.
 
-The robust Jung theorem in the witness-core form states that, whenever
-$\beta_M$ is below a dimension-dependent threshold and the feasible radius has
-not already dropped below the Jung benchmark, there is a regular unit simplex
-$\Delta_0$ such that
-\[
- \operatorname{Witness}(\Phi_0)
- \subseteq\Delta_0+B(C_d\beta_M).
-\]
-The witness core has the same Chebyshev radius as the feasible region.  Put
-$\gamma_0=C_d\beta_M$.
+\subsection{Witness cores and local edge nets}
 
-Suppose at the start of a later batch that
+For completeness, we justify Equation \eqref{eq:witness-radius}.  If
+$\rad(S)\geq\mathsf J_d$, Helly's theorem for the family
+$\{B(x,r):x\in S\}$ and compactness give a set $W\subset S$ of at most $d+1$
+points with $\rad(W)=\rad(S)$.  Repeating points makes $|W|=d+1$.  Hence $W$
+is a witness and
 \[
- \operatorname{Witness}(\Phi_b)
- \subseteq\Delta_b+B(\gamma_b),
+ \rad(S)=\rad(W)\leq\rad(\Witness(S))\leq\rad(S).
 \]
-where $\Delta_b$ is a regular unit simplex.  Query all its
-$q_d=\binom{d+1}{2}$ unit edge directions in parallel.  The refinement argument
-in the proof of Main Theorem 2 of \citet{filmus2026optimal} gives
-\[
- \diam(\operatorname{Witness}(\Phi_{b+1}))
- \leq1+4\gamma_b^2.
-\]
-A second application of robust Jung gives another regular unit simplex and
-\[
- \gamma_{b+1}\leq4C_d\gamma_b^2.
-\]
-For fixed $d,B$, take $M$ large enough that every iterate remains below the
-robust-Jung threshold.  Induction yields
-\[
- \gamma_{B-1}
- \leq C_{d,B}\beta_M^{2^{B-1}}
- \leq C'_{d,B}M^{-2^B/(d-1)}.
-\]
-The radius of $\Delta_{B-1}+B(\gamma_{B-1})$ is at most its simplex
-circumradius plus $\gamma_{B-1}$.  This proves the normalized result.  General
-$\delta$ follows by scaling.
+The witness core is compact.  Indeed, the set of $(d+1)$-tuples in $S^{d+1}$
+with radius at least $\mathsf J_d$ is compact, and the core is the union of its
+coordinate projections.  Every witness for $S$ is also a witness for the core.
+The robust Jung theorem applied to this compact core therefore yields the form
+in Equation \eqref{eq:robust-jung}.
+Also, if $S'\subset S$, every witness for $S'$ is a witness for $S$, so
+\begin{equation}
+ \Witness(S')\subset\Witness(S).                    \label{eq:witness-monotone}
+\end{equation}
 
-If the radius ever drops below the Jung benchmark during the argument, the
-desired upper bound is already true after enlarging $C_{d,B}$.  Thus the stated
-case distinction in the robust theorem causes no gap.
+We next prove Equation \eqref{eq:local-net-size}.  Let $x_i,x_j$ be distinct
+vertices of a unit-edge simplex and put $e=x_i-x_j$, so $\|e\|_2=1$.  If
+$y\in B(x_i,\gamma)$ and $z\in B(x_j,\gamma)$, then for $h=y-z$,
+\[
+ \|h-e\|_2\leq2\gamma,
+ \qquad \|h\|_2\geq1-2\gamma.
+\]
+For $\gamma\leq1/8$, normalization therefore gives
+\begin{equation}
+ \rho(h/\|h\|_2,e)\leq C\gamma.                     \label{eq:cross-cap}
+\end{equation}
+A spherical cap of radius $C\gamma$ has a $\zeta$-net of cardinality at most
+$C_d\max\{1,(\gamma/\zeta)^{d-1}\}$.  This follows by taking a maximal
+$\zeta$-separated subset and comparing disjoint cap volumes, exactly as in
+Appendix \ref{app:caps}.  There are only
+$N_d=\binom{d+1}{2}$ edge caps.  Thus for every sufficiently large $q$, all
+cross-direction families have one projective net $Q$ of size at most $q$ and
+radius
+\begin{equation}
+ \zeta=C_d\gamma q^{-1/(d-1)}.                       \label{eq:zeta-choice}
+\end{equation}
+
+Suppose $\Witness(S)\subset\Delta+B(\gamma)$ and query every direction in
+$Q$.  Let $S'$ be the new feasible region and assume
+$\rad(S')\geq\mathsf J_d$.  By Equation \eqref{eq:witness-monotone}, every
+point of $\Witness(S')$ is within $\gamma$ of a vertex of $\Delta$.  Two such
+points assigned to the same vertex have distance at most $2\gamma<1$.  For
+points $y,z$ assigned to different vertices, Equation \eqref{eq:cross-cap}
+and the net give $v\in Q$ with
+$\rho(v,(y-z)/\|y-z\|_2)\leq\zeta$.  Both points remain feasible after
+querying $v$, so
+$|\ip{v}{y-z}|\leq1$.  Consequently,
+\[
+ \|y-z\|_2\leq\frac1{\cos\zeta}
+ \leq1+C_d\zeta^2.
+\]
+It follows that
+\begin{equation}
+ \diam(\Witness(S'))\leq1+C_d\gamma^2q^{-p}.
+                                                               \label{eq:new-core-diam}
+\end{equation}
+For $q$ large enough, the right side is below the threshold in the robust Jung
+theorem.  Applying that theorem to $S'$ yields a new regular unit simplex
+$\Delta'$ such that
+\begin{equation}
+ \Witness(S')\subset\Delta'+B(C_d\gamma^2q^{-p}).    \label{eq:local-upper-full}
+\end{equation}
+If the radius is below $\mathsf J_d$, no localization is needed because the
+desired upper bound already holds.
+
+For the first batch, take a projective net of radius
+$\eta=C_dq_1^{-1/(d-1)}$.  Proposition \ref{prop:upper}, before its Jung step,
+gives
+\[
+ \diam(\Phi_1)\leq\frac1{\cos\eta}
+ =1+O_d(q_1^{-p}).
+\]
+The witness core is a subset of $\Phi_1$, so robust Jung initializes
+\begin{equation}
+ \Witness(\Phi_1)\subset\Delta_1+B(C_dq_1^{-p}).     \label{eq:batch-base}
+\end{equation}
+Equations \eqref{eq:local-upper-full} and \eqref{eq:batch-base} prove by
+induction that
+\[
+ \gamma_B\leq C_{d,B}
+ \prod_{b=1}^Bq_b^{-p2^{B-b}}.
+\]
+Take $w_b=2^{B-b}$, $W=2^B-1$, and allocate
+$q_b=\lfloor Tw_b/W\rfloor$.  For fixed $B$ and large $T$, every $q_b$ is
+within a constant factor of $Tw_b/W$.  Equation \eqref{eq:witness-radius} and
+$\rad(\Delta+B(\gamma_B))\leq\mathsf J_d+\gamma_B$ prove the upper bound.
+
+\subsection{A local chart of rotations}
+
+We now expand the proof of Lemma \ref{lem:local-rotation}.  Let $E$ be the
+finite set of unit edge directions.  Choose $w\in\Sph^{d-1}$ outside the
+finite union of great subspheres $\{w:\ip{w}{e}=0\}$, and set
+\[
+ \mu=\min_{e\in E}|\ip{w}{e}|>0.
+\]
+For $z\in w^\perp$, define the skew-symmetric operator
+\[
+ A_zx=\ip{w}{x}z-\ip{z}{x}w,
+ \qquad R_z=\exp(A_z).
+\]
+For each edge, let $F_e(z)=R_ze$.  Its derivative at zero is
+\[
+ DF_e(0)z=\ip{w}{e}z-\ip{z}{e}w.
+\]
+This vector lies in $e^\perp$, and
+\[
+ \|DF_e(0)z\|_2^2
+ =\ip{w}{e}^2\|z\|_2^2+\ip{z}{e}^2
+ \geq\mu^2\|z\|_2^2.
+\]
+Thus $DF_e(0)$ is an isomorphism between the two $(d-1)$-dimensional tangent
+spaces.  The inverse function theorem and finiteness of $E$ give a radius
+$r_d>0$ on which every $F_e$ is a bi-Lipschitz chart with common constants.
+
+Fix a sufficiently small numerical $c_0>0$ and choose $z$ uniformly from the
+ball of radius $c_0a$ in $w^\perp$.  For any query line $v$ and any
+$0<\theta<c_0a$, the bi-Lipschitz chart and Euclidean volume comparison give
+\begin{equation}
+ \Pr\{\rho(F_e(z),v)<\theta\}
+ \leq C_d\left(\frac\theta a\right)^{d-1}.           \label{eq:local-cap-prob}
+\end{equation}
+The projective cap has two spherical components, which only changes $C_d$.
+Choose
+\[
+ \theta=c_da q^{-1/(d-1)}
+\]
+with $c_d$ small enough.  A union bound using
+Equation \eqref{eq:local-cap-prob} over $N_dq$ pairs is strictly below one.
+For the resulting $z$, every edge avoids every query line by at least
+$\theta$.  Finally,
+\[
+ \|R_z-I\|_{\rm op}\leq e^{\|A_z\|_{\rm op}}-1\leq2\|z\|_2
+\]
+on the chosen chart.  Since the unit simplex has circumradius below one,
+decreasing $c_0$ gives
+$\max_{x\in\Delta}\|R_zx-x\|_2\leq a/2$.  This proves the lemma.
+
+\subsection{Nested simplex neighborhoods}
+
+Let $K(\Delta,a)=\Delta+B(a)$ for a unit-edge regular simplex.  Its Chebyshev
+radius is
+\begin{equation}
+ \rad(K(\Delta,a))=\mathsf J_d+a.                    \label{eq:ball-simplex-radius}
+\end{equation}
+The simplex center gives the upper bound.  For any proposed center, take a
+farthest simplex vertex and then the point distance $a$ farther in the radial
+direction to get the reverse bound.
+
+Start with an arbitrary unit simplex $\Delta_0$ and a fixed
+$a_0\in(0,a_d)$ small enough for all inequalities below.  The initial feasible
+region is $\R^d$, so it contains $K(\Delta_0,a_0)$.  Suppose the first
+$b-1$ batches have produced a transcript whose feasible region contains
+$K(\Delta_{b-1},a_{b-1})$.  Conditioned on this transcript, the deterministic
+strategy chooses a batch $V_b$ of $q_b$ directions.  Lemma
+\ref{lem:local-rotation} supplies a nearby simplex
+$\Delta_b=R\Delta_{b-1}$ whose every edge-query angle is at least
+\[
+ \theta_b=c_da_{b-1}q_b^{-1/(d-1)}.
+\]
+For each $v\in V_b$, answer with the midpoint between the maximum and minimum
+vertex projections of $\Delta_b$.  Since every edge has unit length,
+\[
+ \width_{\Delta_b}(v)\leq\cos\theta_b.
+\]
+Set $a_b=(1-\cos\theta_b)/4$.  For every vertex $x$ and every
+$y\in B(x,a_b)$, the deviation from the midpoint answer is at most
+\[
+ \frac{\width_{\Delta_b}(v)}2+a_b
+ \leq\frac{1+\cos\theta_b}{4}\leq\frac12.
+\]
+Thus the new slabs contain $K(\Delta_b,a_b)$.  Each new vertex is within
+$a_{b-1}/2$ of its old counterpart.  Also
+$a_b\leq\theta_b^2/8\leq a_{b-1}/2$ after fixing $a_0$ small enough.  Hence
+\[
+ K(\Delta_b,a_b)\subset K(\Delta_{b-1},a_{b-1}),
+\]
+which proves the invariant.  Since $1-\cos t\geq t^2/3$ for small $t$,
+\begin{equation}
+ a_b\geq c_da_{b-1}^2q_b^{-p}.                       \label{eq:local-lower-full}
+\end{equation}
+For an empty batch, set $\Delta_b=\Delta_{b-1}$ and $a_b=a_{b-1}$.  Since
+$a_b\geq c_da_{b-1}^2$ for a smaller constant, Equation
+\eqref{eq:local-lower-full} holds with
+$\bar q_b=\max(1,q_b)$.  Iterating
+Equation \eqref{eq:local-lower-full} gives
+\[
+ a_B\geq c_{d,B}
+ \prod_{b=1}^B\bar q_b^{-p2^{B-b}}.
+\]
+On the adversarial path, $\sum_bq_b\leq T$ and hence
+$\sum_b\bar q_b\leq T+B$.  Weighted AM--GM yields
+\[
+ \prod_{b=1}^B\bar q_b^{w_b}
+ \leq\prod_{b=1}^B
+ \left(\frac{w_b(T+B)}{W}\right)^{w_b}
+ \leq C_BT^W
+\]
+for large $T$.  By Equation \eqref{eq:ball-simplex-radius}, the final feasible
+radius is at least $\mathsf J_d+c_{d,B}T^{-pW}$.
+
+The final transcript is consistent with every point of
+$K(\Delta_B,a_B)$.  Once the deterministic strategy's output on this
+transcript is known, choose a farthest point of that set as $x^\star$.  All
+earlier answers remain valid for this one secret, and the strategy follows the
+same query path.  This a posteriori construction therefore certifies one legal
+secret at the start of the game.  Scaling by $2\delta$ completes the lower
+bound for general noise.
 
 \section{Endpoint consequences of the phase curve}                 \label{app:endpoints}
 
@@ -235,3 +403,13 @@ every tested sequence.  The generated CSV files contain the raw values.
 
 These checks are not invoked in any proof.  They guard the edge-length,
 noise-width, and beta-tail normalizations that are easiest to misstate.
+
+The file \texttt{verify\_batch\_hierarchy.py} separately checks the new batch
+argument.  For $d\in\{2,3,4\}$, it searches a seeded family of local rotations,
+verifies the vertex-displacement and common-transcript inequalities, and checks
+the exact exponent recurrence
+\[
+ e_b=2e_{b-1}+2=2(2^b-1).
+\]
+The script raises an exception if any invariant fails.  Like the first
+diagnostic, it is not used in a proof.
