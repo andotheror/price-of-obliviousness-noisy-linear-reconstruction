@@ -32,9 +32,9 @@
 
 \title{The Exact Price of Limited Adaptivity in Noisy Linear Reconstruction}
 
-\author{Pahan Dewasurendra}
-
+\author{Pahan Dewasurendra\\Johns Hopkins University}
 \iclrfinalcopy
+
 \ifdefined\hypersetup\hypersetup{pdfauthor={},pdfsubject={Preprint}}\fi
 \begin{document}
 
@@ -64,7 +64,7 @@ $\log T/d\to\alpha\in(0,\infty)$, then
  \frac{\OPT^{\na}_d(T,\delta)}{\delta}
  \longrightarrow \sqrt{\frac{2}{1-e^{-2\alpha}}}.
 \]
-Feedback strictly improves this limit at every finite positive exponential rate. If $L=\log(T/d)$ diverges with $L=o(d)$, the optimal errors with and without feedback are asymptotic to $\delta\sqrt{d/(2L)}$ and $\delta\sqrt{d/L}$ respectively.
+Feedback strictly improves this limit at every finite positive exponential rate with just a constant number of batches. If $L=\log(T/d)$ diverges with $L=o(d)$, the optimal errors with and without feedback are asymptotic to $\delta\sqrt{d/(2L)}$ and $\delta\sqrt{d/L}$ respectively.
 \end{abstract}
 
 \section{Introduction}
@@ -159,6 +159,12 @@ The weights of $q_1,\ldots,q_B$ are
 $2^{B-1},\ldots,2,1$.  Their sum $2^B-1$ explains the theorem and prescribes
 the optimal unequal allocation across batches.
 
+The dependence on $B$ can also be made uniform. For fixed $d\ge2$, the number of queries needed to reach excess $\epsilon\delta$ in at most $B$ batches is of order
+\[
+ \log\log(1/\epsilon)+\epsilon^{-(d-1)/(2(2^B-1))}
+\]
+for $0<\epsilon<e^{-2}$, with constants depending only on $d$ (Appendix~\ref{sec:extension}). The first term is the cost even with unrestricted interaction. The second records the additional cost of a limited number of rounds.
+
 The dimension dependence contains a second sharp phenomenon.  The existing
 adaptive analysis identifies subexponential and superexponential regimes but
 does not resolve budgets $T=\exp(\Theta(d))$.  For the nonadaptive game we get
@@ -176,6 +182,10 @@ $\delta>0$,
 The curve diverges like $1/\sqrt{\alpha}$ as $\alpha\downarrow0$ and tends to
 $\sqrt2$ only as $\alpha\to\infty$.  Hence a superexponential budget is
 necessary and sufficient for vanishing nonadaptive excess as $d$ grows.
+
+Feedback changes this curve even when the number of batches stays bounded. Put $C=(1-e^{-2\alpha})^{-1/2}$. For any fixed slack $\eta>0$, a constant number of batches depending only on $\alpha,\eta$ gives limiting upper error at most $(\sqrt{1+C^2}+\eta)\delta$, strictly below $\sqrt{2}C\delta$ for small enough $\eta$. Theorem~\ref{thm:adaptphase} also determines the exact gain when $L=\log(T/d)$ diverges with $L=o(d)$. Then $O_\eta(d/L)$ batches suffice to reach $(1+\eta)\delta\sqrt{d/(2L)}$, whereas one batch needs asymptotically $\sqrt2$ times the optimal adaptive error.
+
+The key is to rule out many possible configurations of widely separated points with the same batch. A query makes two candidates incompatible if their projections differ by more than the width of the noise interval. Sampling queries in proportion to the candidate mass in their tails and reweighting the incompatible pairs gives a matrix whose variance is small enough to preserve a conflict in every large collection of witnesses simultaneously. This argument avoids a union bound over transcripts.
 
 \paragraph{Proof idea.}
 For fixed nonadaptive directions $V=\{v_1,\ldots,v_T\}$, define
@@ -594,11 +604,17 @@ If $\log T/d\to\alpha\in(0,\infty)$ and $C=(1-e^{-2\alpha})^{-1/2}$, then
 \[
  \limsup_{d\to\infty} A_d\le\sqrt{1+C^2}<\sqrt2 C.
 \]
+In both regimes, the upper bound on $A_d$ holds to any fixed relative slack with $O(1+d/L)$ batches, where the constant can depend on the slack and on the limiting ratio $L/d$.
 \end{theorem}
 
 Thus feedback saves a factor $\sqrt2$ even for $T=d\log d$ and strictly improves the limiting static bound at every finite positive exponential rate. Appendix~\ref{app:trim} proves this by testing many potential witnesses of large radius at once. A single query can split a positive fraction of them on both sides. Counting pairs split by a direction relative to the mass it sees on either side gives a ratio of cap probabilities rather than the smaller cap probability alone.
 
+A batch must work for every possible answer vector. We sample directions in proportion to the mass of points they could remove. Each sampled direction creates a graph of incompatible pairs. We weight these graphs so that all well-separated pairs receive the same expected weight. Matrix concentration then preserves enough edges in every large subset at once. In particular, at exponential budgets the number of batches needed for a strict improvement over static reconstruction is bounded independently of dimension.
+
 \section{Related work and limitations}                              \label{sec:related}
+
+\paragraph{Relation to the static preprint.}
+The earlier preprint \emph{Static Linear Reconstruction under Adversarial Noise} (doi:10.5281/zenodo.21881515) gives the one-batch fixed-dimensional rate and the static exponential-budget curve. This paper extends the analysis to limited interaction, including matching batch lower bounds, the uniform round law and the high-dimensional gains from feedback.
 
 \paragraph{Linear reconstruction and adaptive sensing.}
 Our direct predecessor is \citet{filmus2026optimal}, which introduced this
@@ -621,18 +637,11 @@ rings and integers \citep{chakrabarti2021element}.  That work searches the
 support of a Boolean vector and obtains its tradeoffs by round elimination and
 additive combinatorics.  Fixed-round linear measurements also give sharp or
 near-sharp tradeoffs for randomized approximate sparse recovery
-\citep{price2013lower,kamath2019adaptive}.  Those results exploit a sparse
-signal class and Gaussian hard distributions, while our error floor and batch
-recurrence come from bounded adversarial noise on an unrestricted point.  We
-found no prior batch characterization for
-adversarially noisy Euclidean reconstruction.
+\citep{price2013lower,kamath2019adaptive}. Those guarantees compare error with the best sparse approximation of the signal. Our error floor and batch recurrence come from bounded adversarial noise on an unrestricted point. We found no prior batch characterization for adversarially noisy Euclidean reconstruction.
 
 \paragraph{Optimal recovery and bounded-error estimation.}
 Optimal recovery studies algorithms from exact or inaccurate information
-\citep{traub1988information,osipenko2019generalized}.  Recent sharp results
-construct optimal linear recovery maps for prescribed operators under
-hyperellipsoidal model classes and $\ell_1$ or $\ell_2$ data uncertainty
-\citep{foucart2024radius}.  Entropy-number theory also compares adaptive and
+\citep{traub1988information,osipenko2019generalized}. For prescribed operators and hyperellipsoidal model classes, \citet{foucart2024radius} construct optimal linear recovery maps under $\ell_2$ data uncertainty and give a verifiable sufficient condition for linear optimality under $\ell_1$ uncertainty. Entropy-number theory also compares adaptive and
 nonadaptive noisy information over bounded model classes
 \citep{krieg2026noisy}.  Set-membership and Chebyshev-center estimators recover
 from intersections of deterministic constraint sets
@@ -662,7 +671,7 @@ cover public randomization when the realized design is visible before the secret
 is selected.  Private randomized nonadaptive designs under alternative move
 orders require a separate formulation.  Exact center computation need not be
 efficient when dimension grows.  Our $T^{O(d)}$ construction is polynomial only
-for fixed dimension.  The exact adaptive constant for exponential budgets and the high-dimensional tradeoff for intermediate batch counts remain open.
+for fixed dimension.  The exact adaptive constant for exponential budgets and the sharp high-dimensional tradeoff for prescribed intermediate batch counts remain open.
 
 \section{Conclusion}
 
@@ -763,12 +772,42 @@ But $\mathbb E_v[A(v)+B(v)]\le2p_d(1/R)$ since $\|X\|\le R$. If the smaller tail
 
 The division by the one-point cap probability is what gives a strict gain over the static covering argument.
 
+\subsection{Sparsifying the separating directions}
+We give a batch that reduces the surviving volume by an arbitrarily large factor. It is essential that the number of queries depends on the ratio of cap probabilities only to the first power. We prove this by sampling directions in proportion to the mass they see and controlling an operator on pairs of points.
+
+Let $\mu$ be any probability measure on a finite set of points in the radius $R$ ball. Call an ordered pair good if both squared norms are at least $(1-\lambda)R^2$ and the inner product is at most $\lambda R^2$. The proof of Lemma~\ref{lem:split} gives two facts. For any law of variance at least $(1-\xi)R^2$, independent points form a good pair with probability at least $\lambda/2$. For every good pair a uniform direction puts the points in opposite strict tails at threshold $1+2\lambda$ with probability $P(x,y)\ge b_\lambda p_d(a/R)$, where we count either orientation.
+
+\begin{lemma}\label{lem:sparsebatch}
+For $0<s<1$ there is a list of
+\[
+ O_\lambda\big(s^{-2}q(R)^{-1}\log(2/q(R))\big)
+\]
+directions such that every submeasure of $\mu$ of mass at least $s$ whose normalized variance is at least $(1-\xi)R^2$ has points in both strict tails of some listed direction.
+\end{lemma}
+
+\begin{proof}
+Write $w(v)$ for the $\mu$-mass in the union of the tails and $W$ for its spherical average. If no good pair has positive mass the conclusion is vacuous. Otherwise $0<W\le 2p_d(1/R)$. Draw $v$ with density $w(v)/W$ relative to uniform measure. Write $q=q(R)$. On $L^2(\mu)$ use the symmetric kernel
+\[
+ M_v(x,y)=\frac{qW}{w(v)P(x,y)}
+\]
+on good pairs separated by $v$, and zero elsewhere. We may restrict to the support of $\mu$. Then $\mathbb E M_v$ has kernel $q$ on good pairs and zero elsewhere. Since $qW\le P(x,y)$ on good pairs, $M_v$ is bounded by $1/w(v)$ on a square of mass $w(v)^2$. Thus its squared Hilbert--Schmidt norm and each row integral are at most one. Cauchy--Schwarz gives
+\[
+ \|M_v f\|_2^2\le \int M_v(f^2)\,d\mu,\qquad
+ \mathbb E\|M_v f\|_2^2\le q\|f\|_2^2.
+\]
+For $Z=M_v-\mathbb E M_v$, we have $\|Z\|\le2$, $\|\mathbb E Z^2\|\le q$ and $\operatorname{tr}\mathbb E Z^2\le1$. Increase one top eigenvalue of $\mathbb E Z^2$ to $q$ to obtain a variance majorant of trace at most two. For $m$ independent draws, the two variance majorants for their centered sum can both be taken equal to $m$ times this matrix. Their direct sum has intrinsic dimension at most $4/q$. Thus \citet[Theorem 7.3.1]{tropp} bounds the probability of operator error at least $\lambda sq/4$ for the empirical average by
+\[
+ (16/q)\exp(-c_\lambda m s^2 q)
+\]
+once $m\lambda sq/4\ge\sqrt{mq}+2/3$. The stated sample size makes this less than one.
+
+Fix a successful list. A submeasure of mass $u\ge s$ has density $0\le f\le1$ and $\|f\|_2^2\le u$. The population quadratic form on $f$ is at least $\lambda q u^2/2$ by the good pair bound. Its empirical counterpart is strictly positive, as claimed.
+\end{proof}
+
 \subsection{Eliminating tuples in parallel}
-Let $L=\log(T/d)$ and fix a desired final radius $U$. We will use $U$ bounded away from $a$ with $d/U^2\asymp L$ and $L\to\infty$. At each stage suppose the current compact feasible set lies in the ball of radius $(1-\xi/100)R$ about zero after translation, where $(1-\xi/100)R>U$ and $R\le2\sqrt d$. Put $h=\lceil 10/\xi\rceil$. Consider normalized volume on the product of $h$ balls of radius $R$. Retain all tuples with empirical variance at least $(1-\xi)R^2$, using divisor $h$. During this stage discard a tuple whenever any entry violates a new response at tolerance $1+\lambda$. No earlier constraints are needed in this auxiliary test.
+Let $L=\log(T/d)$ and fix a desired final radius $U$. We will use $U$ bounded away from $a$ with $d/U^2\asymp L$ and $L\to\infty$. At each stage suppose the current compact feasible set lies in the ball of radius $(1-\xi/100)R$ about zero after translation, where $(1-\xi/100)R>U$ and $R\le2\sqrt d$. Put $h=\lceil 10/\xi\rceil$. Consider normalized volume on the product of $h$ balls of radius $R$. Retain all tuples with empirical variance at least $(1-\xi/2)R^2$, using divisor $h$. During this stage discard a tuple whenever any entry violates a new response at tolerance $1+\lambda$. No earlier constraints are needed in this auxiliary test.
 
-Condition on the surviving tuples whenever they have positive volume. Choose a tuple under this law and then an entry uniformly from it. The resulting law has variance at least $(1-\xi)R^2$ by the conditional variance formula. Lemma~\ref{lem:split} provides one query for which at least a fraction $q(R)$ of the tuples meet each tail. A nonnegative answer removes every tuple meeting the negative tail, and a negative answer removes every tuple meeting the positive tail.
-
-To choose a batch, initialize a working set of volume $N$ consisting of all survivors. Apply this argument repeatedly to the working set. At current volume $n'$ mark a subset of volume $q(R)n'$ on each side, allowing overlap. Remove their union from the working set only. Stop when its volume is at most $N/2$. This takes at most $\lceil 2/q(R)\rceil$ queries since each removes at least $q(R)N/2$ from the working set. Submit them together. Whatever the answers, at least half of each marked union is actually eliminated. These unions are disjoint across queries, so at most $3N/4$ survives. All choices can be deterministic. The strict slack in the product bound and continuity of the two tail masses for absolutely continuous laws allow enumeration of a countable dense set of directions. Slicing along the first coordinate gives the required subsets of any prescribed volume.
+Condition on the surviving tuples whenever they have positive volume. Round each coordinate point to a finite net inside the ball to Euclidean accuracy $\min\{\lambda/4,\xi R/20\}$. Use Lemma~\ref{lem:sparsebatch} on the distribution of a uniformly chosen entry of a rounded tuple, with $s=e^{-\gamma L}$ for a small constant $\gamma>0$. If the surviving fraction after this batch were at least $s$, retaining only these tuples would induce a submeasure of at least this mass. After normalization its variance is at least the average within-tuple variance. Each rounded tuple has empirical standard deviation at least $(\sqrt{1-\xi/2}-\xi/20)R$ because distance to the constant tuples is Lipschitz in root mean square. This exceeds $\sqrt{1-\xi}R$. Two rounded entries are therefore separated by more than $2+4\lambda$ on a queried direction. The original entries cannot both fit its answer to tolerance $1+\lambda$, a contradiction. A deterministic list suffices, since there are only finitely many tail membership patterns and we may fix a representative for each realizable pattern.
 
 We now show that if the new feasible radius is still $r>(1-\xi/10)R$, the surviving volume is at least
 \[
@@ -784,7 +823,7 @@ For each entry use an independent perturbation $Z\sim N(0,\sigma^2 U^2 I_d/d)$ w
 \]
 Indeed the exponent inside the tail can be made at least $2L$, and $T=de^L$. The inequality applies to singular projection vectors by adding independent Gaussian noise and passing to the limit. This is a volume argument for each fixed transcript, with no independence assumption on adaptive queries. For $\sigma$ small the probability of $\|Z\|>\xi R/100$ is at most $e^{-c d}$ by the chi-square tail bound. Hence both conditions together have probability at least $\exp(-o(d))$. The Gaussian density is at most $(\sqrt d/(\sigma U\sqrt{2\pi}))^d$ and the ball volume at most $(C R/\sqrt d)^d$. Taking the product over $h$ entries proves the asserted volume lower bound, since every such perturbed tuple survives.
 
-Consequently $O_\lambda(d\log(2R/U))$ batches suffice for a reduction to radius $(1-\xi/10)R$. One may fix the batch limit from the volume estimate before starting, stopping earlier at zero surviving volume.
+Consequently $O_{\lambda,\gamma}(1+(d/L)\log(2R/U))$ batches suffice for a reduction to radius $(1-\xi/10)R$, since each multiplies surviving volume by at most $e^{-\gamma L}$.
 
 \subsection{Query accounting}
 Uniformly for $0\le t\le 1-c$ with $c>0$ fixed, \eqref{eq:coord-density} gives
@@ -793,10 +832,11 @@ Uniformly for $0\le t\le 1-c$ with $c>0$ fixed, \eqref{eq:coord-density} gives
 \]
 Indeed the normalizing constant is of order $\sqrt d$ by Stirling's formula. Integrate over an interval to the right of $t$ of length $c/(4(\sqrt d+dt))$, where the density stays within a constant factor of its initial value. For the upper bound use $p_d(t)\le1$ for $t\le d^{-1/2}$ and otherwise bound the log density by its tangent with slope at most $-(d-3)t$.
 
-Start with $d$ coordinate queries, giving radius at most $\sqrt d$. Recenter at each stage and decrease $R$ by the factor $(1-\xi/10)/(1-\xi/100)$ until the guaranteed radius is at most $U$. The initial $R/U$ is $O(\sqrt L)$. Also $I(a/R)-I(1/R)$ decreases with $R$, so the total query count is at most
+Start with a static cover using at most $\lfloor T/2\rfloor$ queries to obtain radius at most $C_0 U$ for a constant $C_0$. For $L=o(d)$ use the cover in the next subsection with half the budget. For $L/d\to\alpha>0$, use the static exponential result in Section~\ref{sec:phase} with half the budget. We may also include coordinate queries to ensure radius at most $\sqrt d$. Recenter at each stage and decrease $R$ by the factor $(1-\xi/10)/(1-\xi/100)$ until the guaranteed radius is at most $U$. There are only constantly many stages. Since $I(a/R)-I(1/R)$ decreases with $R$ and $\log(2/q(R))=O(L)$, the total additional query count after initialization is at most
 \[
- d+O_\lambda\!\left(d\log^2(2+L)\exp\{d[I(a/U)-I(1/U)]\}\right).
+ O_{\lambda,\gamma}\!\left(d\exp\{2\gamma L+d[I(a/U)-I(1/U)]\}\right).
 \]
+
 Here constants may depend on fixed target slack. We check this is at most $T$, justifying use of the volume bound throughout.
 
 When $L/d\to\alpha>0$ write $C=(1-e^{-2\alpha})^{-1/2}$. At $U_0=\sqrt{1+C^2}$,
@@ -807,7 +847,7 @@ For any fixed $U>U_0$ choose $\lambda$ small enough to make the difference at $a
 \[
  d[I(a/U)-I(1/U)]=\left(\frac{a^2-1}{(1+\epsilon)^2}+o(1)\right)L.
 \]
-Again a sufficiently small fixed $\lambda$ gives strict slack. In both cases the count is $o(T)$, and returning an enclosing center proves the adaptive upper bounds.
+Again a sufficiently small fixed $\lambda$ gives strict slack. In either regime choose $2\gamma$ smaller than the resulting fractional slack in the exponent relative to $L$. In both cases the count is $o(T)$, and returning an enclosing center proves the adaptive upper bounds.
 
 \subsection{Matching constants for subexponential redundancy}
 Suppose $L\to\infty$ and $L=o(d)$. Fix $0<\epsilon<1/2$ and put $t_\pm=(1\pm\epsilon)\sqrt{2L/d}$. For the static upper bound we need $T$ directions whose caps at threshold $t_-$ cover the sphere. Their cap mass $p=p_d(t_-)$ satisfies $Tp/(dL)\to\infty$ by the preceding estimate. We give the covering argument to avoid paying a factor $\log d$ for a fine mesh.
